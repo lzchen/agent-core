@@ -1,9 +1,9 @@
 """What this package is allowed to be: standard library only, installed under a name no one else
-can publish, importable as agent_core."""
+can publish, importable as agent_core, with the shared principles inside it."""
 
 import ast
 import sys
-from importlib import metadata
+from importlib import metadata, resources
 from pathlib import Path
 
 import agent_core
@@ -37,3 +37,9 @@ def test_every_import_is_from_the_standard_library():
 def test_the_installed_package_has_this_name_and_no_dependencies():
     assert metadata.metadata("lzchen-agent-core")["Name"] == "lzchen-agent-core"
     assert not metadata.requires("lzchen-agent-core")
+
+
+def test_the_principles_ship_inside_the_package():
+    text = (resources.files("agent_core") / "PRINCIPLES.md").read_text()
+    rules = [line for line in text.splitlines() if line[:1].isdigit()]
+    assert len(rules) == 9 and rules[0].startswith("1. **Plan first")
