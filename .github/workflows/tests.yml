@@ -1,0 +1,36 @@
+# Runs the whole test suite on every push to main, on GitHub's own machine.
+# No keys, no accounts: tests use made-up data only.
+# The full history is fetched because tests/test_privacy.py checks every commit.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run pytest -rs
+      # The principles file must be inside the built package, not only in the source folder.
+      - run: uv build --wheel && unzip -l dist/*.whl | grep -q "agent_core/PRINCIPLES.md"
