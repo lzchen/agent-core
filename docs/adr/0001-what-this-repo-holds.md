@@ -1,6 +1,6 @@
 # ADR-0001: What this repository holds
 
-- **Status:** Accepted
+- **Status:** Accepted. A seventh module, `snapshots`, was added by ADR-0006.
 - **Date:** 2026-12-20
 
 ## Context

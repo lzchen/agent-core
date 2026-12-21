@@ -9,7 +9,7 @@ from pathlib import Path
 import agent_core
 
 SOURCE = Path(agent_core.__file__).resolve().parent
-MODULES = {"__init__", "paths", "clock", "errors", "tool_errors", "inputs", "tables"}
+MODULES = {"__init__", "paths", "clock", "errors", "tool_errors", "inputs", "tables", "snapshots"}
 
 
 def imported_modules(path: Path) -> set[str]:

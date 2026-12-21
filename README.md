@@ -11,6 +11,7 @@ only; no domain logic.
 | `agent_core.tool_errors` | `friendly_errors`: a named error is reported by name, anything else as a bug |
 | `agent_core.inputs` | `check_number`, `day`, `month`, `text`: refuse what a tool can't use, by name |
 | `agent_core.tables` | `markdown_table`, `money`, `usd`, `pct` |
+| `agent_core.snapshots` | `discover_servers`, `read_server`, `check`, `write`, `refuse_arguments`: pin what a tool server shows, for a project's tests |
 
 `src/agent_core/PRINCIPLES.md` holds the working rules the projects share.
 
@@ -20,10 +21,10 @@ Depend on a version tag, so a change arrives only when the pin is moved:
 
 ```toml
 [project]
-dependencies = ["lzchen-agent-core==0.2.0"]
+dependencies = ["lzchen-agent-core==0.3.0"]
 
 [tool.uv.sources]
-lzchen-agent-core = { git = "https://github.com/lzchen/agent-core", tag = "v0.2.0" }
+lzchen-agent-core = { git = "https://github.com/lzchen/agent-core", tag = "v0.3.0" }
 ```
 
 ```python
