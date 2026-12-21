@@ -7,8 +7,8 @@ it is safe to delete:
     cache/   downloaded or derived data, safe to delete at any time
     data/    history worth keeping
 
-Every folder is created when first asked for, readable by the user only. No other code builds
-these paths itself.
+Every folder is created when first asked for, readable by the user only; one that can't be made
+private is an error. No other code builds these paths itself.
 """
 
 from __future__ import annotations
@@ -26,11 +26,11 @@ class LayoutConflict(RuntimeError):
 
 
 def _private(path: Path) -> Path:
+    """Create the folder if needed and keep it readable by the user only. A folder that can't be
+    made private is an error: nothing is written to one that others could read."""
     path.mkdir(parents=True, exist_ok=True)
-    try:
+    if path.stat().st_mode & 0o777 != 0o700:
         path.chmod(0o700)
-    except OSError:
-        pass  # e.g. a filesystem without POSIX permissions; the folder still works
     return path
 
 

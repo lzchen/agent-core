@@ -9,8 +9,8 @@ only; no domain logic.
 | `agent_core.clock` | `today()`, `now_iso()`: the date and time in one place, so tests can set them |
 | `agent_core.errors` | `InputError`: a request that can't be done as asked |
 | `agent_core.tool_errors` | `friendly_errors`: a named error is reported by name, anything else as a bug |
-| `agent_core.inputs` | `check_number`: refuse a number a tool can't use |
-| `agent_core.tables` | `markdown_table`, `usd`, `pct` |
+| `agent_core.inputs` | `check_number`, `day`, `month`, `text`: refuse what a tool can't use, by name |
+| `agent_core.tables` | `markdown_table`, `money`, `usd`, `pct` |
 
 `src/agent_core/PRINCIPLES.md` holds the working rules the projects share.
 
@@ -20,10 +20,10 @@ Depend on a version tag, so a change arrives only when the pin is moved:
 
 ```toml
 [project]
-dependencies = ["lzchen-agent-core==0.1.0"]
+dependencies = ["lzchen-agent-core==0.2.0"]
 
 [tool.uv.sources]
-lzchen-agent-core = { git = "https://github.com/lzchen/agent-core", tag = "v0.1.0" }
+lzchen-agent-core = { git = "https://github.com/lzchen/agent-core", tag = "v0.2.0" }
 ```
 
 ```python

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 
 def markdown_table(headers: list[str], rows: list[list]) -> str:
     """A markdown table the chat model can show as-is (same format every time). A value that
@@ -13,8 +15,17 @@ def markdown_table(headers: list[str], rows: list[list]) -> str:
     return "\n".join(lines)
 
 
+def money(x: Decimal | int | None) -> str:
+    """Dollars as written: whole dollars without cents, anything else to the cent. Not known = ""."""
+    if x is None:
+        return ""
+    x = Decimal(x)
+    text = f"{abs(x):,.0f}" if x == x.to_integral_value() else f"{abs(x):,.2f}"
+    return f"-${text}" if x < 0 else f"${text}"
+
+
 def usd(x: float | None) -> str:
-    """Whole dollars. Not known = ""."""
+    """Whole dollars, rounded. Not known = ""."""
     if x is None:
         return ""
     x = round(x)

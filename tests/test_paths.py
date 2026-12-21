@@ -2,6 +2,7 @@
 ~/.demo-agent, or wherever DEMO_AGENT_HOME says. One root, four private folders under it."""
 
 import stat
+from pathlib import Path
 
 import pytest
 
@@ -76,6 +77,20 @@ def test_each_part_is_a_private_folder_under_the_root(isolated_home, part):
 def test_a_folder_that_was_left_open_is_made_private(isolated_home):
     (isolated_home / ".demo-agent" / "config").mkdir(parents=True, mode=0o755)
     assert mode(Home("demo-agent").config_dir()) == 0o700
+
+
+def test_a_folder_that_cannot_be_made_private_is_an_error(isolated_home, monkeypatch):
+    def refuse(self, mode):                          # a disk that has no permissions to set
+        raise PermissionError(f"cannot change the mode of {self}")
+    monkeypatch.setattr(Path, "chmod", refuse)
+    with pytest.raises(OSError, match="cannot change the mode"):
+        Home("demo-agent").config_dir()
+
+
+def test_a_folder_that_is_already_private_is_left_alone(isolated_home, monkeypatch):
+    private = Home("demo-agent").config_dir()
+    monkeypatch.setattr(Path, "chmod", lambda self, mode: pytest.fail("the mode was set again"))
+    assert Home("demo-agent").config_dir() == private
 
 
 def test_move_once_moves_the_old_file_and_says_so(isolated_home):

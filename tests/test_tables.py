@@ -1,8 +1,10 @@
 """Markdown tables and number formatting, the same every time."""
 
+from decimal import Decimal
+
 import pytest
 
-from agent_core.tables import markdown_table, pct, usd
+from agent_core.tables import markdown_table, money, pct, usd
 
 
 def test_a_table_has_a_header_a_rule_and_one_line_per_row():
@@ -29,3 +31,12 @@ def test_usd_is_whole_dollars_and_unknown_is_blank(value, text):
                                          (None, "")])
 def test_pct_is_whole_percent_never_minus_zero_and_unknown_is_blank(value, text):
     assert pct(value) == text
+
+
+@pytest.mark.parametrize("value, text", [
+    (Decimal("320"), "$320"), (Decimal("320.00"), "$320"), (Decimal("1208.45"), "$1,208.45"),
+    (Decimal("41.07"), "$41.07"), (Decimal("0.5"), "$0.50"), (0, "$0"), (56000, "$56,000"),
+    (Decimal("-41.5"), "-$41.50"), (Decimal("-900"), "-$900"), (None, ""),
+])
+def test_money_keeps_the_cents_and_shows_unknown_as_blank(value, text):
+    assert money(value) == text

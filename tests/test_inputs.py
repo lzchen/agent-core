@@ -1,9 +1,11 @@
-"""Checks on the numbers a tool is given: a bad one is refused by name, never swapped for another."""
+"""Checks on what a tool is given: a bad value is refused by name, never swapped for another."""
+
+from datetime import date
 
 import pytest
 
 from agent_core.errors import InputError
-from agent_core.inputs import check_number
+from agent_core.inputs import check_number, day, month, text
 
 
 def test_a_number_that_was_not_given_is_fine():
@@ -48,3 +50,47 @@ def test_a_whole_number_too_large_for_a_float_is_the_users_mistake_not_a_bug():
 def test_the_message_names_the_number_what_it_must_be_and_what_was_given():
     with pytest.raises(InputError, match="^x must be between 0 and 1, got 5$"):
         check_number("x", 5, above=0, at_most=1, what="between 0 and 1")
+
+
+def test_a_day_is_a_real_date_written_year_month_day():
+    assert day("2031-04-09") == date(2031, 4, 9)
+    assert day(" 2031-04-09 ") == date(2031, 4, 9)
+
+
+@pytest.mark.parametrize("value", ["09/04/2031", "2031-4-9", "20310409", "tomorrow", "", None, 20310409,
+                                   date(2031, 4, 9)])
+def test_a_day_written_any_other_way_is_refused(value):
+    with pytest.raises(InputError, match="^start must be a date written YYYY-MM-DD, got "):
+        day(value, "start")
+
+
+@pytest.mark.parametrize("value", ["2031-02-30", "2031-13-01", "2031-00-10"])
+def test_a_day_that_is_not_on_the_calendar_is_refused(value):
+    with pytest.raises(InputError, match=f"^start is not a real date: '{value}'$"):
+        day(value, "start")
+
+
+def test_a_day_is_called_date_unless_named():
+    with pytest.raises(InputError, match="^date must be a date written YYYY-MM-DD"):
+        day("soon")
+
+
+def test_a_month_is_a_year_and_a_month():
+    assert month("2031-04", "from") == (2031, 4) and month(" 2031-12 ", "from") == (2031, 12)
+
+
+@pytest.mark.parametrize("value", ["2031-13", "2031-00", "2031-4", "2031-04-09", "1899-12", "April", "", None,
+                                   203104])
+def test_a_month_written_any_other_way_is_refused(value):
+    with pytest.raises(InputError, match="^from must be a month written YYYY-MM .for example 2026-03., got "):
+        month(value, "from")
+
+
+def test_text_is_words_on_one_line():
+    assert text("  two   words\n and more ", "note") == "two words and more"
+
+
+@pytest.mark.parametrize("value", ["", "   ", "\n\t", None, 5, ["words"]])
+def test_text_that_is_empty_or_not_text_is_refused(value):
+    with pytest.raises(InputError, match="^note is required$"):
+        text(value, "note")
